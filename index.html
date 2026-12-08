@@ -1,0 +1,299 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<script src="models_data.js"></script>
+<title>Lei Ka Cheng Portfolio</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: one dark stage for the model, a rail of building names beside it (stacked under it on phones).
+   Look: black ground, pink for the title and active building, teal for small labels. Dark by design, in both themes. */
+:root{
+  --bg:#08080a; --panel:#111115; --line:#26262d;
+  --fg:#f1eef4; --muted:#9a96a3;
+  --pink:#dc8ce6; --teal:#95bec3;
+  --display:"Unbounded","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{
+  margin:0;color:var(--fg);font:400 15px/1.5 var(--body);
+  padding-block:28px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:22px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;justify-content:space-between}
+h1{margin:0;font:800 clamp(22px,4.6vw,38px)/1.1 var(--display);color:var(--pink);letter-spacing:-.01em;text-wrap:balance}
+h1 span{display:block;margin-top:8px;font:700 clamp(15px,2.6vw,20px)/1.2 var(--body);color:var(--teal);letter-spacing:.04em}
+.by{margin:0;color:var(--muted);font-size:13px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:start}
+.stage{
+  position:relative;aspect-ratio:4/3;min-height:320px;border:1px solid var(--line);border-radius:6px;overflow:hidden;
+  background:radial-gradient(ellipse 70% 55% at 50% 78%,#2a1f31 0%,#14111a 45%,#0a0a0d 100%);
+  touch-action:none;cursor:grab;
+}
+.stage.drag{cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:14px;right:14px;bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;pointer-events:none;flex-wrap:wrap}
+.hint{font-size:12px;color:var(--muted)}
+.tools{display:flex;gap:8px;pointer-events:auto}
+.tools button{
+  font:500 12px var(--body);color:var(--fg);background:#0c0c10cc;border:1px solid var(--line);border-radius:4px;padding:7px 11px;cursor:pointer;
+}
+.tools button:hover{border-color:var(--teal)}
+.tools button[aria-pressed="true"]{border-color:var(--pink);color:var(--pink)}
+.tools button:focus-visible,.list button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.status{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;pointer-events:none;text-align:center;padding:24px}
+.status[hidden]{display:none}
+.cap{position:absolute;left:14px;top:12px;pointer-events:none}
+.cap b{display:block;font:700 16px/1.3 var(--display);color:var(--fg)}
+.cap i{font-style:normal;color:var(--teal);font-size:14px}
+.list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.list button{
+  width:100%;text-align:left;display:grid;gap:2px;padding:11px 13px;border:1px solid var(--line);border-radius:5px;
+  background:var(--panel);color:var(--fg);cursor:pointer;font:500 14px/1.3 var(--body);
+}
+.list button small{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.list button:hover{border-color:var(--teal)}
+.list button[aria-current="true"]{border-color:var(--pink);background:#1b1420}
+.list button[aria-current="true"] span{color:var(--pink)}
+.note{margin:0;color:var(--muted);font-size:13px;max-width:70ch;text-wrap:pretty}
+@media (max-width:860px){
+  main{grid-template-columns:minmax(0,1fr)}
+  .list{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .stage{aspect-ratio:1/1}
+}
+@media (max-width:600px){.hint{display:none}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+.wrap{max-width:1280px;display:block}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 18px;margin-bottom:18px}
+.top h1{font-size:clamp(18px,3.4vw,28px)}
+.top nav a{color:var(--teal);font-size:14px;text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
+.top nav a:hover{border-color:var(--teal)}
+figure{margin:0 0 14px}
+figure img{display:block;width:100%;height:auto;border-radius:4px;background:#000}
+.link{margin:8px 0 0;font-size:14px}
+.link a{color:var(--teal)}
+.three{margin:34px 0 40px;padding:26px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.three h2{margin:0;font:800 clamp(24px,4.4vw,40px)/1.1 var(--display);color:var(--teal)}
+.three h2 span{font:700 clamp(16px,2.6vw,22px) var(--body);color:var(--pink);margin-left:8px;white-space:nowrap}
+.lede{color:var(--muted);margin:8px 0 18px;max-width:64ch}
+.vwrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:start}
+.three .stage{aspect-ratio:16/10}
+@media (max-width:860px){.vwrap{grid-template-columns:minmax(0,1fr)}.three .stage{aspect-ratio:1/1}}
+</style>
+<div class="wrap"><header class="top"><h1>Lei Ka Cheng 李嘉澄<span>Portfolio 作品集</span></h1><nav><a href="#models">Jump to 3D models &darr;</a></nav></header>
+<figure id="p1"><img src="p01.jpg" alt="Cover" width="1600" height="900"></figure>
+<figure id="p2"><img src="p02.jpg" alt="Profile" width="1600" height="900"></figure>
+<figure id="p3"><img src="p03.jpg" alt="About me" width="1600" height="900" loading="lazy"></figure>
+<style>
+.toc h2{margin:0 0 16px;font:800 clamp(20px,4vw,32px)/1.1 var(--display);color:var(--teal);text-align:center}
+.toc h2 span{display:block;margin-top:8px;font:700 clamp(15px,2.6vw,22px)/1.2 var(--body)}
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+.toc-box{border:2px solid var(--pink);border-radius:4px;padding:18px 20px;background:#000;box-shadow:0 0 18px rgba(220,140,230,.35);min-width:0}
+.toc-box.alt{border-color:var(--teal);box-shadow:0 0 18px rgba(149,190,195,.35)}
+.toc-box h3{margin:0;font:800 17px/1.3 var(--display);color:var(--pink)}
+.toc-box .zh{margin:6px 0 12px;font-weight:700;color:var(--teal)}
+.toc-box ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.toc a{color:var(--fg);text-decoration:none;display:block;padding:7px 0;border-bottom:1px solid var(--line)}
+.toc a span{color:var(--muted);font-size:13px}
+.toc a:hover{color:var(--pink)}
+.toc-other{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
+.toc-other b{color:var(--pink);margin-right:4px}
+.toc-other a{border:0;padding:4px 0;display:inline}
+html{scroll-behavior:smooth}
+</style>
+<section class="toc" id="p-overview"><h2>Portfolio Overview <span>作品集導覽</span></h2><div class="toc-grid"><div class="toc-box"><h3>Stage &amp; Project Management</h3><p class="zh">舞台及項目管理</p><ul><li><a href="#p6">OnFire 統籌與道具 <span>Planning &amp; props</span></a></li><li><a href="#p7">後台參觀 <span>Backstage visit</span></a></li></ul></div><div class="toc-box alt"><h3>Technical Production</h3><p class="zh">科藝製作及技術指導</p><ul><li><a href="#p4">決賽控台 <span>Finals cue operation</span></a></li><li><a href="#p5">現場伴奏 <span>Live accompaniment</span></a></li><li><a href="#p-dj">DJ 學習 <span>DJ training</span></a></li><li><a href="#p-audio">音訊作品 <span>Audio work</span></a></li><li><a href="#p-audiotech">音響技術 <span>Audio technology</span></a></li></ul></div><div class="toc-box"><h3>Stage Design</h3><p class="zh">舞台設計</p><ul><li><a href="#p-anim">電腦動畫 <span>Computer animation</span></a></li><li><a href="#models">澳門建築 3D 模型 <span>3D models</span></a></li></ul></div></div><p class="toc-other"><b>Other experience 其他經歷</b><a href="#p8">音樂訓練 Music training</a> · <a href="#p9">表演 Performances</a> · <a href="#p10">攝影 Photography</a> · <a href="#p11">主持 Hosting</a> · <a href="#p12">義工 Volunteering</a></p></section>
+<figure id="p4"><img src="p04.jpg" alt="Technical production: control desk and cue operation" width="1600" height="900" loading="lazy"></figure>
+<figure id="p5"><img src="p05.jpg" alt="Live accompaniment" width="1600" height="900" loading="lazy"></figure>
+<figure id="p6"><img src="p06.jpg" alt="Stage and project management" width="1600" height="900" loading="lazy"></figure>
+<figure id="p7"><img src="p07.jpg" alt="Backstage visit, Galaxy Arena" width="1600" height="900" loading="lazy"></figure>
+<section class="three" id="models">
+  <h2>3D Models <span>3D 建模</span></h2>
+  <p class="lede">Nine models of Macau heritage buildings and street furniture. Drag to look around them from every side.</p>
+  <div class="vwrap">
+    <div class="stage" id="stage">
+      <canvas id="gl" aria-label="Interactive 3D model"></canvas>
+      <div class="cap" id="cap"></div>
+      <div class="status" id="status">Loading model…</div>
+      <div class="hud"><span class="hint">Drag to rotate &middot; scroll or pinch to zoom &middot; double-click to reset</span>
+        <div class="tools"><button id="spin" aria-pressed="false" type="button">Auto-rotate</button><button id="reset" type="button">Reset view</button></div></div>
+    </div>
+    <ul class="list" id="list"></ul>
+  </div>
+  <p class="note">Built in Fusion 360, shown with flat colours. Textures to be added.</p>
+</section>
+<figure id="p-anim"><img src="p_anim.jpg" alt="Computer animation, Third Prize" width="1600" height="900" loading="lazy">
+<div class="vids"><div><video controls preload="none" playsinline poster="p_anim.jpg" src="animation.mp4"></video><p>蓮築韻薈 · Final animation 成品動畫 (2:37)</p></div>
+<div><video controls preload="none" playsinline src="makingof.mp4"></video><p>Modelling process in Autodesk Fusion 建模過程 (0:20)</p></div></div></figure>
+<style>.vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:12px}.vids video{width:100%;background:#000;border-radius:6px}.vids p{margin:6px 0 0;font-size:.9rem;opacity:.85}</style>
+<figure id="p8"><img src="p08.jpg" alt="Music training certificates" width="1600" height="900" loading="lazy"></figure>
+<figure id="p-dj"><img src="p_dj.jpg" alt="DJ training" width="1600" height="900" loading="lazy"><div class="vids"><div><video controls preload="none" playsinline src="dj.mp4"></video><p>DJ practice, time-lapse DJ 練習縮時</p></div></div></figure>
+<figure id="p-audio"><img src="p_audio.jpg" alt="Audio work" width="1600" height="900" loading="lazy"><div class="vids"><div><audio controls preload="none" src="audio.mp3" style="width:100%"></audio><p>Audio work 音訊作品 (2:00)</p></div></div></figure>
+<figure id="p-audiotech"><img src="p_audiotech.jpg" alt="Radio internship and stage audio course" width="1600" height="900" loading="lazy"></figure>
+<figure id="p9"><img src="p09.jpg" alt="Music performances" width="1600" height="900" loading="lazy"></figure>
+<figure id="p10"><img src="p10.jpg" alt="Photography and multimedia" width="1600" height="900" loading="lazy"><p class="link"><a href="https://youtube.com/@multimedia.cskphc" target="_blank" rel="noopener">School YouTube channel &nearr; youtube.com/@multimedia.cskphc</a></p></figure>
+<figure id="p11"><img src="p11.jpg" alt="Hosting and MC" width="1600" height="900" loading="lazy"></figure>
+<figure id="p12"><img src="p12.jpg" alt="Volunteer service awards" width="1600" height="900" loading="lazy"></figure>
+<figure id="p13"><img src="p13.jpg" alt="Thank you" width="1600" height="900" loading="lazy"></figure>
+</div>
+<script>
+(function(){
+  var stage=document.getElementById('stage'), canvas=document.getElementById('gl'),
+      statusEl=document.getElementById('status'), capEl=document.getElementById('cap'),
+      listEl=document.getElementById('list'), spinBtn=document.getElementById('spin'), resetBtn=document.getElementById('reset');
+  var gl=canvas.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true});
+  if(!gl){statusEl.textContent='This browser cannot show 3D models. Try a recent Chrome, Safari or Edge.';return;}
+
+  var VS='#version 300 es\nprecision highp float;\n'+
+    'in vec3 aPos; in vec3 aCol;\n'+
+    'uniform vec3 uMin,uSize,uCenter; uniform float uScale; uniform mat4 uVP;\n'+
+    'out vec3 vW; out vec3 vCol;\n'+
+    'void main(){ vec3 p=(uMin+aPos*uSize-uCenter)*uScale; vW=p; vCol=aCol; gl_Position=uVP*vec4(p,1.0); }';
+  var FS='#version 300 es\nprecision highp float;\n'+
+    'in vec3 vW; in vec3 vCol; uniform vec3 uCam; out vec4 o;\n'+
+    'void main(){\n'+
+    '  vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));\n'+
+    '  vec3 v=normalize(uCam-vW); if(dot(n,v)<0.0) n=-n;\n'+
+    '  vec3 key=normalize(vec3(.55,.85,.45)), fill=normalize(vec3(-.7,.25,-.5));\n'+
+    '  float k=max(dot(n,key),0.0), f=max(dot(n,fill),0.0);\n'+
+    '  float hemi=.5+.5*n.y;\n'+
+    '  vec3 amb=mix(vec3(.16,.13,.17),vec3(.34,.36,.42),hemi);\n'+
+    '  vec3 c=vCol*(amb+vec3(1.0,.95,.9)*k*.78+vec3(.55,.6,.8)*f*.22);\n'+
+    '  float rim=pow(1.0-max(dot(n,v),0.0),3.0)*.10;\n'+
+    '  c+=vec3(.58,.75,.77)*rim;\n'+
+    '  o=vec4(pow(c,vec3(1.0/1.12)),1.0);\n'+
+    '}';
+  function sh(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);
+    if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)){throw new Error(gl.getShaderInfoLog(x));}return x;}
+  var prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));
+  gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){statusEl.textContent='3D could not start on this device.';return;}
+  gl.useProgram(prog);
+  var U={};['uMin','uSize','uCenter','uScale','uVP','uCam'].forEach(function(n){U[n]=gl.getUniformLocation(prog,n);});
+  var aPos=gl.getAttribLocation(prog,'aPos'), aCol=gl.getAttribLocation(prog,'aCol');
+  gl.enable(gl.DEPTH_TEST);
+
+  /* ---- small matrix helpers (column-major) ---- */
+  function persp(fov,asp,n,f){var t=1/Math.tan(fov/2),m=new Float32Array(16);m[0]=t/asp;m[5]=t;m[10]=(f+n)/(n-f);m[11]=-1;m[14]=2*f*n/(n-f);return m;}
+  function look(e,c,u){
+    var z=norm(sub(e,c)),x=norm(cross(u,z)),y=cross(z,x),m=new Float32Array(16);
+    m[0]=x[0];m[4]=x[1];m[8]=x[2];m[12]=-dot(x,e);
+    m[1]=y[0];m[5]=y[1];m[9]=y[2];m[13]=-dot(y,e);
+    m[2]=z[0];m[6]=z[1];m[10]=z[2];m[14]=-dot(z,e);m[15]=1;return m;}
+  function mul(a,b){var r=new Float32Array(16);for(var i=0;i<4;i++)for(var j=0;j<4;j++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];r[i*4+j]=s;}return r;}
+  function sub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+  function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+  function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+  function norm(a){var l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];}
+
+  /* ---- camera ---- */
+  var DEF={yaw:.75,pitch:.38,dist:2.15}, cam={yaw:DEF.yaw,pitch:DEF.pitch,dist:DEF.dist}, auto=false, userTouched=false;
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cur=null, meshes={}, models=[], dirty=true;
+
+  function size(){
+    var dpr=Math.min(window.devicePixelRatio||1,2), w=stage.clientWidth, h=stage.clientHeight;
+    var W=Math.max(2,Math.round(w*dpr)),H=Math.max(2,Math.round(h*dpr));
+    if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;dirty=true;}
+  }
+  function draw(){
+    size();
+    gl.viewport(0,0,canvas.width,canvas.height);
+    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    if(!cur)return;
+    var m=cur, cp=Math.cos(cam.pitch), eye=[Math.sin(cam.yaw)*cp*cam.dist,Math.sin(cam.pitch)*cam.dist+m.cy,Math.cos(cam.yaw)*cp*cam.dist];
+    var vp=mul(persp(.8,canvas.width/canvas.height,.05,60),look(eye,[0,m.cy,0],[0,1,0]));
+    gl.uniformMatrix4fv(U.uVP,false,vp);gl.uniform3fv(U.uCam,eye);
+    gl.uniform3fv(U.uMin,m.min);gl.uniform3fv(U.uSize,m.sz);gl.uniform3fv(U.uCenter,m.center);gl.uniform1f(U.uScale,m.scale);
+    gl.bindVertexArray(m.vao);gl.drawArrays(gl.TRIANGLES,0,m.n);
+  }
+  var last=0;
+  function frame(t){
+    if(auto&&cur){cam.yaw+=((t-last)/1000)*.45;dirty=true;}
+    last=t;
+    if(dirty){dirty=false;draw();}
+    requestAnimationFrame(frame);
+  }
+  new ResizeObserver(function(){dirty=true;}).observe(stage);
+
+  /* ---- loading ---- */
+  function build(info,buf){
+    var n=info.n, pos=new Uint16Array(buf,0,n*3), col=new Uint8Array(buf,n*6,n*3);
+    var vao=gl.createVertexArray();gl.bindVertexArray(vao);
+    var b1=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b1);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(aPos);gl.vertexAttribPointer(aPos,3,gl.UNSIGNED_SHORT,true,0,0);
+    var b2=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b2);gl.bufferData(gl.ARRAY_BUFFER,col,gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(aCol);gl.vertexAttribPointer(aCol,3,gl.UNSIGNED_BYTE,true,0,0);
+    var mn=info.min,sz=info.size,ctr=[mn[0]+sz[0]/2,mn[1]+sz[1]/2,mn[2]+sz[2]/2];
+    var radius=Math.hypot(sz[0],sz[1],sz[2])/2, scale=1/radius;
+    return {vao:vao,n:n,min:mn,sz:sz,center:ctr,scale:scale,cy:0};
+  }
+  function show(i,push){
+    var info=models[i];
+    Array.prototype.forEach.call(listEl.querySelectorAll('button'),function(b,k){b.setAttribute('aria-current',k===i?'true':'false');});
+    capEl.innerHTML='<b>'+esc(info.en)+'</b>'+(info.zh?'<i>'+esc(info.zh)+'</i>':'');
+    if(push!==false){try{history.replaceState(null,'','#'+info.id);}catch(e){}}
+    if(meshes[info.id]){cur=meshes[info.id];statusEl.hidden=true;reset();return;}
+    statusEl.hidden=false;statusEl.textContent='Loading '+info.en+'…';cur=null;dirty=true;
+    Promise.resolve(window.MODELS_DATA[info.id]).then(function(t){
+      var bin=atob(t.trim()),buf=new ArrayBuffer(bin.length),u8=new Uint8Array(buf);for(var q=0;q<bin.length;q++)u8[q]=bin.charCodeAt(q);
+      meshes[info.id]=build(info,buf);
+      if(models[i]===info&&listEl.querySelector('[aria-current="true"]')===listEl.children[i].firstChild){cur=meshes[info.id];statusEl.hidden=true;reset();}
+    }).catch(function(){statusEl.textContent='This model could not be loaded. Check your connection and try again.';});
+  }
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function reset(){cam.yaw=DEF.yaw;cam.pitch=DEF.pitch;cam.dist=DEF.dist;dirty=true;}
+
+  /* ---- input: one pointer rotates, two pointers pinch ---- */
+  var ptrs={},pd=0;
+  stage.addEventListener('pointerdown',function(e){
+    if(e.target.closest('.tools'))return;
+    stage.setPointerCapture(e.pointerId);ptrs[e.pointerId]={x:e.clientX,y:e.clientY};stage.classList.add('drag');
+    userTouched=true;setAuto(false);
+    var k=Object.keys(ptrs);if(k.length===2){pd=dist2(ptrs[k[0]],ptrs[k[1]]);}
+  });
+  stage.addEventListener('pointermove',function(e){
+    var p=ptrs[e.pointerId];if(!p)return;
+    var k=Object.keys(ptrs);
+    if(k.length===1){cam.yaw-=(e.clientX-p.x)*.008;cam.pitch=Math.max(-.2,Math.min(1.45,cam.pitch+(e.clientY-p.y)*.006));}
+    p.x=e.clientX;p.y=e.clientY;
+    if(k.length===2){var d=dist2(ptrs[k[0]],ptrs[k[1]]);if(pd>0)cam.dist=clampD(cam.dist*pd/d);pd=d;}
+    dirty=true;
+  });
+  function up(e){delete ptrs[e.pointerId];if(!Object.keys(ptrs).length)stage.classList.remove('drag');pd=0;}
+  stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+  stage.addEventListener('wheel',function(e){e.preventDefault();cam.dist=clampD(cam.dist*Math.exp(e.deltaY*.0011));dirty=true;},{passive:false});
+  stage.addEventListener('dblclick',function(e){if(!e.target.closest('.tools'))reset();});
+  function dist2(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+  function clampD(d){return Math.max(1.0,Math.min(6,d));}
+  function setAuto(v){auto=v;spinBtn.setAttribute('aria-pressed',v?'true':'false');}
+  spinBtn.addEventListener('click',function(){userTouched=true;setAuto(!auto);});
+  resetBtn.addEventListener('click',reset);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowLeft'){cam.yaw+=.1;dirty=true;}
+    else if(e.key==='ArrowRight'){cam.yaw-=.1;dirty=true;}
+  });
+
+  /* ---- boot ---- */
+  Promise.resolve(window.MODELS_LIST).then(function(list){
+    models=list;
+    list.forEach(function(m,i){
+      var li=document.createElement('li'),b=document.createElement('button');b.type='button';
+      b.innerHTML='<span>'+esc(m.en)+(m.zh?' &middot; '+esc(m.zh):'')+'</span><small>'+Math.round(m.n/3).toLocaleString('en-US')+' triangles</small>';
+      b.addEventListener('click',function(){show(i);});
+      li.appendChild(b);listEl.appendChild(li);
+    });
+    var h=(location.hash||'').slice(1), idx=Math.max(0,list.findIndex(function(m){return m.id===h;}));
+    show(idx,false);
+    if(!reduce)setTimeout(function(){if(!userTouched)setAuto(true);},900);
+    requestAnimationFrame(frame);
+  }).catch(function(){statusEl.textContent='The model list could not be loaded.';});
+  window.addEventListener('hashchange',function(){var h=location.hash.slice(1),i=models.findIndex(function(m){return m.id===h;});if(i>=0)show(i,false);});
+})();
+</script>
+
+</body></html>
